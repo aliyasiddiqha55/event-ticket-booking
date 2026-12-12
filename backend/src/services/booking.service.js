@@ -13,7 +13,13 @@ const createBooking = async (userId, eventId, tickets) => {
 const getMyBookings = async (userId) => {
   return bookingRepository.findUserBookings(userId);
 };
+
+const cancelBooking = async (userId, bookingId) => {
+  return bookingRepository.cancelBooking(userId, bookingId);
+};
+
 module.exports = {
   createBooking,
   getMyBookings,
+  cancelBooking,
 };

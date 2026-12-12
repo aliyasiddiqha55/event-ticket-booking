@@ -33,7 +33,27 @@ const getMyBookings = async (req, res) => {
   }
 };
 
+const cancelBooking = async (req, res) => {
+  try {
+    const booking = await bookingService.cancelBooking(
+      req.user.userId,
+      req.params.id
+    );
+
+    return res.status(200).json({
+      message: 'Booking cancelled successfully',
+      booking,
+    });
+  } catch (error) {
+    return res.status(error.statusCode || 500).json({
+      message: error.message,
+    });
+  }
+};
+
+
 module.exports = {
   createBooking,
   getMyBookings,
+  cancelBooking,
 };
