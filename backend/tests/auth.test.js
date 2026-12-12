@@ -51,4 +51,44 @@ it('should reject duplicate email', async () => {
 
   expect(response.statusCode).toBe(409);
 });
+describe('POST /api/auth/login', () => {
+  const email = `login-${Date.now()}@example.com`;
+  const password = 'Password123';
+
+  beforeAll(async () => {
+    await request(app).post('/api/auth/register').send({
+      name: 'Login User',
+      email,
+      password
+    });
+  });
+
+  it('should login successfully and return JWT token', async () => {
+    const response = await request(app)
+      .post('/api/auth/login')
+      .send({ email, password });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.body).toHaveProperty('token');
+  });
+
+  it('should reject incorrect password', async () => {
+    const response = await request(app)
+      .post('/api/auth/login')
+      .send({ email, password: 'WrongPassword123' });
+
+    expect(response.statusCode).toBe(401);
+  });
+
+  it('should reject unregistered email', async () => {
+    const response = await request(app)
+      .post('/api/auth/login')
+      .send({
+        email: 'unknown@example.com',
+        password
+      });
+
+    expect(response.statusCode).toBe(401);
+  });
+});
 });
