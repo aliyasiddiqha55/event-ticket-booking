@@ -272,4 +272,61 @@ describe('Update Event', () => {
     expect(response.statusCode).toBe(400);
   });
 });
+//delete the event
+
+
+describe('Delete Event', () => {
+  let eventId;
+
+  const adminToken = createToken('ADMIN');
+
+  beforeAll(async () => {
+    const response = await request(app)
+      .post('/api/events')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        eventCode: `DELETE-${Date.now()}`,
+        name: 'Event to Delete',
+        venue: 'Hyderabad',
+        category: 'Technology',
+        dateTime: '2027-10-15T10:00:00.000Z',
+        ticketPrice: 500,
+        seatsAvailable: 100
+      });
+
+    eventId = response.body.event.id;
+  });
+
+  it('should reject deletion without authentication', async () => {
+    const response = await request(app)
+      .delete(`/api/events/${eventId}`);
+
+    expect(response.statusCode).toBe(401);
+  });
+
+  it('should reject deletion by regular users', async () => {
+    const response = await request(app)
+      .delete(`/api/events/${eventId}`)
+      .set('Authorization', `Bearer ${createToken('USER')}`);
+
+    expect(response.statusCode).toBe(403);
+  });
+
+  it('should allow admins to delete events', async () => {
+    const response = await request(app)
+      .delete(`/api/events/${eventId}`)
+      .set('Authorization', `Bearer ${adminToken}`);
+
+    expect(response.statusCode).toBe(200);
+    expect(response.body.message).toBe('Event deleted successfully');
+  });
+
+  it('should return 404 when the event does not exist', async () => {
+    const response = await request(app)
+      .delete(`/api/events/${eventId}`)
+      .set('Authorization', `Bearer ${adminToken}`);
+
+    expect(response.statusCode).toBe(404);
+  });
+});
 
