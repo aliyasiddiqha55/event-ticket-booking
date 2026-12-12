@@ -32,5 +32,38 @@ const registerUser = async ({ name, email, password }) => {
     password: hashedPassword
   });
 };
+const jwt = require('jsonwebtoken');
 
-module.exports = { registerUser };
+const loginUser = async ({ email, password }) => {
+  if (!email || !password) {
+    const error = new Error('Email and password are required');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const user = await userRepository.findUserByEmail(email);
+
+  if (!user || !(await bcrypt.compare(password, user.password))) {
+    const error = new Error('Invalid email or password');
+    error.statusCode = 401;
+    throw error;
+  }
+
+  const token = jwt.sign(
+    { userId: user.id, role: user.role },
+    process.env.JWT_SECRET,
+    { expiresIn: '1d' }
+  );
+
+  return {
+    token,
+    user: {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      role: user.role
+    }
+  };
+};
+
+module.exports = { registerUser,loginUser };
