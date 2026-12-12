@@ -13,3 +13,6 @@ app.use('/api/events', eventRoutes);
 const bookingRoutes = require('./routes/booking.routes');
 
 app.use('/api/events', bookingRoutes);
+const myBookingsRoutes = require('./routes/my-bookings.routes');
+
+app.use('/api/bookings', myBookingsRoutes);

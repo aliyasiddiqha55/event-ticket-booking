@@ -19,5 +19,21 @@ const createBooking = async (req, res) => {
     });
   }
 };
+const getMyBookings = async (req, res) => {
+  try {
+    const bookings = await bookingService.getMyBookings(
+      req.user.userId
+    );
 
-module.exports = { createBooking };
+    return res.status(200).json({ bookings });
+  } catch (error) {
+    return res.status(error.statusCode || 500).json({
+      message: error.message,
+    });
+  }
+};
+
+module.exports = {
+  createBooking,
+  getMyBookings,
+};
