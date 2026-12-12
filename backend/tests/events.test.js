@@ -79,3 +79,27 @@ describe('Create Event', () => {
     expect(response.statusCode).toBe(400);
   });
 });
+describe('Get Upcoming Events', () => {
+  it('should reject requests without authentication', async () => {
+    const response = await request(app).get('/api/events');
+
+    expect(response.statusCode).toBe(401);
+  });
+
+  it('should allow authenticated users to view upcoming events', async () => {
+    const response = await request(app)
+      .get('/api/events')
+      .set('Authorization', `Bearer ${createToken('USER')}`);
+
+    expect(response.statusCode).toBe(200);
+    expect(Array.isArray(response.body.events)).toBe(true);
+  });
+
+  it('should allow admins to view upcoming events', async () => {
+    const response = await request(app)
+      .get('/api/events')
+      .set('Authorization', `Bearer ${createToken('ADMIN')}`);
+
+    expect(response.statusCode).toBe(200);
+  });
+});
