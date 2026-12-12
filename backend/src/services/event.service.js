@@ -217,10 +217,30 @@ const deleteEvent = async (id) => {
     throw error;
   }
 };
+const addSeats = async (id, seats) => {
+  if (!Number.isInteger(seats) || seats < 1) {
+    throw Object.assign(new Error('Seats must be a positive integer'), {
+      statusCode: 400,
+    });
+  }
+
+  try {
+    return await eventRepository.addSeats(id, seats);
+  } catch (error) {
+    if (error.code === 'P2025') {
+      throw Object.assign(new Error('Event not found'), {
+        statusCode: 404,
+      });
+    }
+
+    throw error;
+  }
+};
 module.exports = {
   createEvent,
   getUpcomingEvents,
   searchEvents,
   updateEvent,
-  deleteEvent
+  deleteEvent,
+  addSeats
 };

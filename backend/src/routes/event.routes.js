@@ -11,6 +11,14 @@ router.get(
   eventController.searchEvents
 );
 
+router.post(
+  '/:id/add-seats',
+  authMiddleware,
+  adminMiddleware,
+  eventController.addSeats
+);
+
+
 router.put(
   '/:id',
   authMiddleware,

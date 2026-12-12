@@ -72,10 +72,30 @@ const deleteEvent = async (req, res) => {
   }
 };
 
+const addSeats = async (req, res) => {
+  try {
+    const event = await eventService.addSeats(
+      req.params.id,
+      req.body.seats
+    );
+
+    return res.status(200).json({
+      message: 'Seats added successfully',
+      event,
+    });
+  } catch (error) {
+    return res.status(error.statusCode || 500).json({
+      message: error.message || 'Internal server error',
+    });
+  }
+};
+
+
 module.exports = {
   createEvent,
   getUpcomingEvents,
   searchEvents,
   updateEvent,
-  deleteEvent
+  deleteEvent,
+  addSeats
 };

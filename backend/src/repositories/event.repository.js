@@ -90,10 +90,23 @@ const deleteEvent = async (id) => {
   });
 };
 
+const addSeats = async (id, seats) => {
+  return prisma.event.update({
+    where: { id },
+    data: {
+      seatsAvailable: {
+        increment: seats,
+      },
+    },
+  });
+};
+
+
 module.exports = {
   createEvent,
   findUpcomingEvents,
   searchEvents,
   updateEvent,
-  deleteEvent
+  deleteEvent,
+  addSeats
 };
