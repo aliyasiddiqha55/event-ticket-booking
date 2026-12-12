@@ -330,3 +330,80 @@ describe('Delete Event', () => {
   });
 });
 
+describe('Add seats to event', () => {
+  const prisma = require('../src/config/prisma');
+
+  let eventId;
+  let initialSeats;
+
+  const adminToken = createToken('ADMIN');
+  const userToken = createToken('USER');
+
+  beforeAll(async () => {
+    const event = await prisma.event.create({
+      data: {
+        eventCode: `ADD-SEATS-${Date.now()}`,
+        name: 'Add Seats Test Event',
+        venue: 'Test Venue',
+        category: 'Music',
+        dateTime: new Date(Date.now() + 86400000),
+        ticketPrice: 500,
+        seatsAvailable: 100,
+      },
+    });
+
+    eventId = event.id;
+    initialSeats = event.seatsAvailable;
+  });
+
+  test('should return 401 when no token is provided', async () => {
+    const response = await request(app)
+      .post(`/api/events/${eventId}/add-seats`)
+      .send({ seats: 50 });
+
+    expect(response.statusCode).toBe(401);
+  });
+
+  test('should return 403 for a USER', async () => {
+    const response = await request(app)
+      .post(`/api/events/${eventId}/add-seats`)
+      .set('Authorization', `Bearer ${userToken}`)
+      .send({ seats: 50 });
+
+    expect(response.statusCode).toBe(403);
+  });
+
+  test('should allow ADMIN to add seats', async () => {
+    const response = await request(app)
+      .post(`/api/events/${eventId}/add-seats`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ seats: 50 });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.body.event.seatsAvailable).toBe(initialSeats + 50);
+  });
+
+  test.each([
+    [{ seats: 0 }],
+    [{ seats: -5 }],
+    [{ seats: 1.5 }],
+    [{}],
+  ])('should reject invalid seat counts: %o', async (body) => {
+    const response = await request(app)
+      .post(`/api/events/${eventId}/add-seats`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send(body);
+
+    expect(response.statusCode).toBe(400);
+  });
+
+  test('should return 404 when event does not exist', async () => {
+    const response = await request(app)
+      .post('/api/events/non-existing-id/add-seats')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ seats: 50 });
+
+    expect(response.statusCode).toBe(404);
+  });
+});
+
