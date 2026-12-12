@@ -15,5 +15,16 @@ const createEvent = async (req, res) => {
     });
   }
 };
+//events
+const getUpcomingEvents = async (req, res) => {
+  try {
+    const events = await eventService.getUpcomingEvents();
 
-module.exports = { createEvent };
+    return res.status(200).json({ events });
+  } catch (error) {
+    return res.status(500).json({
+      message: 'Failed to fetch events'
+    });
+  }
+};
+module.exports = { createEvent, getUpcomingEvents };

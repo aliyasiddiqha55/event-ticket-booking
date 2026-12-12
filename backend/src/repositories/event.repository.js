@@ -6,5 +6,18 @@ const createEvent = async (eventData) => {
     data: eventData
   });
 };
+//events
+const findUpcomingEvents = async () => {
+  return prisma.event.findMany({
+    where: {
+      dateTime: {
+        gt: new Date()
+      }
+    },
+    orderBy: {
+      dateTime: 'asc'
+    }
+  });
+};
 
-module.exports = { createEvent };
+module.exports = { createEvent , findUpcomingEvents };

@@ -61,5 +61,7 @@ const createEvent = async (eventData) => {
     throw error;
   }
 };
-
-module.exports = { createEvent };
+const getUpcomingEvents = async () => {
+  return eventRepository.findUpcomingEvents();
+};
+module.exports = { createEvent, getUpcomingEvents };
