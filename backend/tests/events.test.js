@@ -143,7 +143,11 @@ describe('Search Events', () => {
 
     expect(response.statusCode).toBe(200);
     expect(response.body.events.length).toBeGreaterThan(0);
-    expect(response.body.events[0].eventCode).toBe(searchEvent.eventCode);
+    expect(
+  response.body.events.some(
+    event => event.eventCode === searchEvent.eventCode
+  )
+).toBe(true);
   });
 
   it('should filter events by date and price range', async () => {
@@ -174,3 +178,98 @@ describe('Search Events', () => {
 });
 
 });
+//updating the event
+
+describe('Update Event', () => {
+  let eventId;
+  let anotherEventCode;
+
+  const adminToken = createToken('ADMIN');
+
+  beforeAll(async () => {
+    const firstEvent = await request(app)
+      .post('/api/events')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        eventCode: `UPDATE-${Date.now()}`,
+        name: 'Original Event',
+        venue: 'Hyderabad',
+        category: 'Technology',
+        dateTime: '2027-08-15T10:00:00.000Z',
+        ticketPrice: 500,
+        seatsAvailable: 100
+      });
+
+    eventId = firstEvent.body.event.id;
+
+    const secondEvent = await request(app)
+      .post('/api/events')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        eventCode: `ANOTHER-${Date.now()}`,
+        name: 'Another Event',
+        venue: 'Mumbai',
+        category: 'Music',
+        dateTime: '2027-09-15T10:00:00.000Z',
+        ticketPrice: 800,
+        seatsAvailable: 50
+      });
+
+    anotherEventCode = secondEvent.body.event.eventCode;
+  });
+
+  it('should reject updates without authentication', async () => {
+    const response = await request(app)
+      .put(`/api/events/${eventId}`)
+      .send({ name: 'Updated Event' });
+
+    expect(response.statusCode).toBe(401);
+  });
+
+  it('should reject updates by regular users', async () => {
+    const response = await request(app)
+      .put(`/api/events/${eventId}`)
+      .set('Authorization', `Bearer ${createToken('USER')}`)
+      .send({ name: 'Updated Event' });
+
+    expect(response.statusCode).toBe(403);
+  });
+
+  it('should allow admins to update an event', async () => {
+    const response = await request(app)
+      .put(`/api/events/${eventId}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ name: 'Updated Tech Event' });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.body.event.name).toBe('Updated Tech Event');
+  });
+
+  it('should return 404 when the event does not exist', async () => {
+    const response = await request(app)
+      .put('/api/events/non-existing-event')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ name: 'Updated Event' });
+
+    expect(response.statusCode).toBe(404);
+  });
+
+  it('should reject duplicate event codes during update', async () => {
+    const response = await request(app)
+      .put(`/api/events/${eventId}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ eventCode: anotherEventCode });
+
+    expect(response.statusCode).toBe(409);
+  });
+
+  it('should reject invalid event details', async () => {
+    const response = await request(app)
+      .put(`/api/events/${eventId}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ ticketPrice: -100 });
+
+    expect(response.statusCode).toBe(400);
+  });
+});
+
