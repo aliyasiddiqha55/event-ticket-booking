@@ -116,9 +116,96 @@ const searchEvents = async (filters) => {
     maxPrice: parsedMax
   });
 };
+const updateEvent = async (id, eventData) => {
+  const allowedFields = [
+    'eventCode',
+    'name',
+    'venue',
+    'category',
+    'dateTime',
+    'ticketPrice',
+    'seatsAvailable'
+  ];
 
+  const data = {};
+
+  for (const field of allowedFields) {
+    if (eventData[field] !== undefined) {
+      data[field] = eventData[field];
+    }
+  }
+
+  if (Object.keys(data).length === 0) {
+    const error = new Error('At least one valid field is required');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  for (const field of ['eventCode', 'name', 'venue', 'category']) {
+    if (
+      field in data &&
+      (typeof data[field] !== 'string' || !data[field].trim())
+    ) {
+      const error = new Error(`Invalid ${field}`);
+      error.statusCode = 400;
+      throw error;
+    }
+  }
+
+  if ('dateTime' in data) {
+    const parsedDate = new Date(data.dateTime);
+
+    if (Number.isNaN(parsedDate.getTime())) {
+      const error = new Error('Invalid event date');
+      error.statusCode = 400;
+      throw error;
+    }
+
+    data.dateTime = parsedDate;
+  }
+
+  if (
+    'ticketPrice' in data &&
+    (typeof data.ticketPrice !== 'number' ||
+      !Number.isFinite(data.ticketPrice) ||
+      data.ticketPrice < 0)
+  ) {
+    const error = new Error('Invalid ticket price');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  if (
+    'seatsAvailable' in data &&
+    (!Number.isInteger(data.seatsAvailable) ||
+      data.seatsAvailable < 0)
+  ) {
+    const error = new Error('Invalid seats available');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  try {
+    return await eventRepository.updateEvent(id, data);
+  } catch (error) {
+    if (error.code === 'P2002') {
+      const duplicateError = new Error('Event code already exists');
+      duplicateError.statusCode = 409;
+      throw duplicateError;
+    }
+
+    if (error.code === 'P2025') {
+      const notFoundError = new Error('Event not found');
+      notFoundError.statusCode = 404;
+      throw notFoundError;
+    }
+
+    throw error;
+  }
+};
 module.exports = {
   createEvent,
   getUpcomingEvents,
-  searchEvents
+  searchEvents,
+  updateEvent
 };

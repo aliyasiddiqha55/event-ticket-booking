@@ -76,10 +76,16 @@ const searchEvents = async (filters) => {
     }
   });
 };
-
+const updateEvent = async (id, eventData) => {
+  return prisma.event.update({
+    where: { id },
+    data: eventData
+  });
+};
 
 module.exports = {
   createEvent,
   findUpcomingEvents,
-  searchEvents
+  searchEvents,
+  updateEvent
 };

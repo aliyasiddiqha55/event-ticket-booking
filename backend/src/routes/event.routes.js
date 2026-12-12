@@ -10,6 +10,13 @@ router.get(
   authMiddleware,
   eventController.searchEvents
 );
+
+router.put(
+  '/:id',
+  authMiddleware,
+  adminMiddleware,
+  eventController.updateEvent
+);
 router.get(
   '/',
   authMiddleware,
