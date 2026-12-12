@@ -5,3 +5,6 @@ app.get('/health', (req,res)=>{
   res.status(200).json({status:'OK'});
 });
 module.exports=app; 
+const authRoutes = require('./routes/auth.routes');
+
+app.use('/api/auth', authRoutes);
