@@ -64,4 +64,61 @@ const createEvent = async (eventData) => {
 const getUpcomingEvents = async () => {
   return eventRepository.findUpcomingEvents();
 };
-module.exports = { createEvent, getUpcomingEvents };
+
+//pricing
+
+
+const searchEvents = async (filters) => {
+  const { dateFrom, dateTo, minPrice, maxPrice } = filters;
+
+  if (
+    (dateFrom && Number.isNaN(Date.parse(dateFrom))) ||
+    (dateTo && Number.isNaN(Date.parse(dateTo)))
+  ) {
+    const error = new Error('Invalid date filter');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  if (
+    (minPrice !== undefined &&
+      (minPrice === '' || !Number.isFinite(Number(minPrice)) || Number(minPrice) < 0)) ||
+    (maxPrice !== undefined &&
+      (maxPrice === '' || !Number.isFinite(Number(maxPrice)) || Number(maxPrice) < 0))
+  ) {
+    const error = new Error('Invalid price filter');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const parsedMin = minPrice !== undefined ? Number(minPrice) : undefined;
+  const parsedMax = maxPrice !== undefined ? Number(maxPrice) : undefined;
+
+  if (
+    parsedMin !== undefined &&
+    parsedMax !== undefined &&
+    parsedMin > parsedMax
+  ) {
+    const error = new Error('Minimum price cannot exceed maximum price');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  if (dateFrom && dateTo && new Date(dateFrom) > new Date(dateTo)) {
+    const error = new Error('Start date cannot be after end date');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  return eventRepository.searchEvents({
+    ...filters,
+    minPrice: parsedMin,
+    maxPrice: parsedMax
+  });
+};
+
+module.exports = {
+  createEvent,
+  getUpcomingEvents,
+  searchEvents
+};

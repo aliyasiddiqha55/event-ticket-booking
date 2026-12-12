@@ -5,7 +5,11 @@ const router = express.Router();
 const authMiddleware = require('../middleware/auth.middleware');
 const adminMiddleware = require('../middleware/admin.middleware');
 const eventController = require('../controllers/event.controller');
-
+router.get(
+  '/search',
+  authMiddleware,
+  eventController.searchEvents
+);
 router.get(
   '/',
   authMiddleware,

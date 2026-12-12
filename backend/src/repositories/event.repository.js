@@ -20,4 +20,66 @@ const findUpcomingEvents = async () => {
   });
 };
 
-module.exports = { createEvent , findUpcomingEvents };
+
+const searchEvents = async (filters) => {
+  const where = {};
+
+  if (filters.name) {
+    where.name = {
+      contains: filters.name,
+      mode: 'insensitive'
+    };
+  }
+
+  if (filters.venue) {
+    where.venue = {
+      contains: filters.venue,
+      mode: 'insensitive'
+    };
+  }
+
+  if (filters.category) {
+    where.category = {
+      contains: filters.category,
+      mode: 'insensitive'
+    };
+  }
+
+  if (filters.dateFrom || filters.dateTo) {
+    where.dateTime = {};
+
+    if (filters.dateFrom) {
+      where.dateTime.gte = new Date(filters.dateFrom);
+    }
+
+    if (filters.dateTo) {
+      where.dateTime.lte = new Date(filters.dateTo);
+    }
+  }
+
+  if (filters.minPrice !== undefined || filters.maxPrice !== undefined) {
+    where.ticketPrice = {};
+
+    if (filters.minPrice !== undefined) {
+      where.ticketPrice.gte = filters.minPrice;
+    }
+
+    if (filters.maxPrice !== undefined) {
+      where.ticketPrice.lte = filters.maxPrice;
+    }
+  }
+
+  return prisma.event.findMany({
+    where,
+    orderBy: {
+      dateTime: 'asc'
+    }
+  });
+};
+
+
+module.exports = {
+  createEvent,
+  findUpcomingEvents,
+  searchEvents
+};

@@ -27,4 +27,23 @@ const getUpcomingEvents = async (req, res) => {
     });
   }
 };
-module.exports = { createEvent, getUpcomingEvents };
+
+//event pricing and all
+
+const searchEvents = async (req, res) => {
+  try {
+    const events = await eventService.searchEvents(req.query);
+
+    return res.status(200).json({ events });
+  } catch (error) {
+    return res.status(error.statusCode || 500).json({
+      message: error.message || 'Failed to search events'
+    });
+  }
+};
+
+module.exports = {
+  createEvent,
+  getUpcomingEvents,
+  searchEvents
+};
