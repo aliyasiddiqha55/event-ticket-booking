@@ -102,4 +102,75 @@ describe('Get Upcoming Events', () => {
 
     expect(response.statusCode).toBe(200);
   });
+
+describe('Search Events', () => {
+  const searchEvent = {
+    eventCode: `SEARCH-${Date.now()}`,
+    name: 'Searchable Tech Summit',
+    venue: 'Hyderabad Expo Hall',
+    category: 'Technology',
+    dateTime: '2027-06-15T10:00:00.000Z',
+    ticketPrice: 500,
+    seatsAvailable: 100
+  };
+
+  beforeAll(async () => {
+    await request(app)
+      .post('/api/events')
+      .set('Authorization', `Bearer ${createToken('ADMIN')}`)
+      .send(searchEvent);
+  });
+
+  it('should reject search without authentication', async () => {
+    const response = await request(app).get('/api/events/search');
+
+    expect(response.statusCode).toBe(401);
+  });
+
+  it('should allow regular users to search events', async () => {
+    const response = await request(app)
+      .get('/api/events/search?name=Searchable')
+      .set('Authorization', `Bearer ${createToken('USER')}`);
+
+    expect(response.statusCode).toBe(200);
+    expect(Array.isArray(response.body.events)).toBe(true);
+  });
+
+  it('should search events by name, venue and category', async () => {
+    const response = await request(app)
+      .get('/api/events/search?name=Searchable&venue=Hyderabad&category=Technology')
+      .set('Authorization', `Bearer ${createToken('USER')}`);
+
+    expect(response.statusCode).toBe(200);
+    expect(response.body.events.length).toBeGreaterThan(0);
+    expect(response.body.events[0].eventCode).toBe(searchEvent.eventCode);
+  });
+
+  it('should filter events by date and price range', async () => {
+    const response = await request(app)
+      .get('/api/events/search?dateFrom=2027-06-01&dateTo=2027-06-30&minPrice=400&maxPrice=600')
+      .set('Authorization', `Bearer ${createToken('USER')}`);
+
+    expect(response.statusCode).toBe(200);
+    expect(response.body.events.length).toBeGreaterThan(0);
+  });
+
+  it('should return an empty array when no events match', async () => {
+    const response = await request(app)
+      .get('/api/events/search?name=NoSuchEvent12345')
+      .set('Authorization', `Bearer ${createToken('USER')}`);
+
+    expect(response.statusCode).toBe(200);
+    expect(response.body.events).toEqual([]);
+  });
+
+  it('should reject invalid price filters', async () => {
+    const response = await request(app)
+      .get('/api/events/search?minPrice=abc')
+      .set('Authorization', `Bearer ${createToken('USER')}`);
+
+    expect(response.statusCode).toBe(400);
+  });
+});
+
 });
