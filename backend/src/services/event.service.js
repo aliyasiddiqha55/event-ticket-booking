@@ -203,9 +203,24 @@ const updateEvent = async (id, eventData) => {
     throw error;
   }
 };
+
+const deleteEvent = async (id) => {
+  try {
+    return await eventRepository.deleteEvent(id);
+  } catch (error) {
+    if (error.code === 'P2025') {
+      const notFoundError = new Error('Event not found');
+      notFoundError.statusCode = 404;
+      throw notFoundError;
+    }
+
+    throw error;
+  }
+};
 module.exports = {
   createEvent,
   getUpcomingEvents,
   searchEvents,
-  updateEvent
+  updateEvent,
+  deleteEvent
 };

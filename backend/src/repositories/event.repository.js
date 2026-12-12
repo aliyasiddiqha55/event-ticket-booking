@@ -82,10 +82,18 @@ const updateEvent = async (id, eventData) => {
     data: eventData
   });
 };
+//delete the evnet
+
+const deleteEvent = async (id) => {
+  return prisma.event.delete({
+    where: { id }
+  });
+};
 
 module.exports = {
   createEvent,
   findUpcomingEvents,
   searchEvents,
-  updateEvent
+  updateEvent,
+  deleteEvent
 };

@@ -17,6 +17,12 @@ router.put(
   adminMiddleware,
   eventController.updateEvent
 );
+router.delete(
+  '/:id',
+  authMiddleware,
+  adminMiddleware,
+  eventController.deleteEvent
+);
 router.get(
   '/',
   authMiddleware,
