@@ -1,270 +1,179 @@
-# &#x20;
 
-# \# Event Ticket Booking System
+# Event Ticket Booking System
 
-# 
+A full-stack event booking application built with React, Node.js, Express, and PostgreSQL. Users can explore events, book tickets, and manage bookings, while admins manage events and seat availability.
 
-# A full-stack event booking application built with React, Node.js, Express, and PostgreSQL. Users can explore events, book tickets, and manage bookings, while admins manage events and seat availability.
+**Tech Stack:** React · Vite · Node.js · Express · PostgreSQL · Prisma · JWT
 
-# 
 
-# \*\*Tech Stack:\*\* React · Vite · Node.js · Express · PostgreSQL · Prisma · JWT
+## Preview
 
-# 
+### Events Page
+![Events Page](screenshots/home.png)
 
-# \## Preview
+### Login Page
+![Login Page](screenshots/login.png)
 
-# 
+### User Dashboard
+![User Dashboard](screenshots/user-dashboard.png)
 
-# !\[Events Page](screenshots/home.png)
+### Admin Dashboard
+![Admin Dashboard](screenshots/admin-dashboard.png)
 
-# 
+### My Bookings
+![My Bookings](screenshots/my-bookings.png)
 
-# !\[Admin Dashboard](screenshots/admin-dashboard.png)
 
-# 
+## Features
 
-# \## Features
+- User registration and JWT authentication
+- Role-based access (User and Admin)
+- Browse, search, and filter events
+- Book tickets with automatic price calculation
+- View booking history and cancel bookings
+- Admin dashboard for event management
+- Add seats, update events, and delete events
+- Backend validation for bookings and seat availability
 
-# 
+## Demo Accounts
 
-# \- User registration and JWT authentication
+| Role | Email | Password |
+|---|---|---|
+| Admin | admin@tixly.com | Tixly@123 |
+| User | user@tixly.com | Tixly@123 |
 
-# \- Role-based access (User and Admin)
+## Getting Started
 
-# \- Browse, search, and filter events
+**Requirements:** Node.js, npm, PostgreSQL
 
-# \- Book tickets with automatic price calculation
+Clone the repository:
 
-# \- View booking history and cancel bookings
+```bash
+git clone https://github.com/aliyasiddiqha55/event-ticket-booking.git
+cd event-ticket-booking
+```
 
-# \- Admin dashboard for event management
+### Backend
 
-# \- Add seats, update events, and delete events
+```bash
+cd backend
+npm install
+```
 
-# \- Backend validation for booking and seat availability
+Create `backend/.env`:
 
-# 
+```env
+DATABASE_URL="postgresql://YOUR_USERNAME:YOUR_PASSWORD@localhost:5432/event_booking"
+JWT_SECRET="your_secret_key"
+PORT=5000
+```
 
-# \## Demo Accounts
+Run migrations and start the server:
 
-# 
+```bash
+npx prisma migrate dev
+npx prisma generate
+npm run dev
+```
 
-# | Role | Email | Password |
+### Frontend
 
-# |---|---|---|
+Open another terminal:
 
-# | Admin | admin@tixly.com | Tixly@123 |
+```bash
+cd frontend
+npm install
+```
 
-# | User | user@tixly.com | Tixly@123 |
+Create `frontend/.env`:
 
-# 
+```env
+VITE_API_URL=http://localhost:5000/api
+```
 
-# \## Getting Started
+Start the application:
 
-# 
+```bash
+npm run dev
+```
 
-# \*\*Requirements:\*\* Node.js, npm, PostgreSQL
+Frontend: `http://localhost:5173`
 
-# 
+## API Endpoints
 
-# Clone the repository:
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/auth/register` | Register |
+| POST | `/api/auth/login` | Login |
+| GET | `/api/events` | List events |
+| GET | `/api/events/search` | Search events |
+| POST | `/api/events` | Create event |
+| PUT | `/api/events/:id` | Update event |
+| DELETE | `/api/events/:id` | Delete event |
+| POST | `/api/events/:id/book` | Book tickets |
+| GET | `/api/bookings/me` | My bookings |
+| POST | `/api/bookings/:id/cancel` | Cancel booking |
 
-# 
+## Testing
 
-# ```bash
+Developed using the Red-Green-Refactor TDD approach.
 
-# git clone https://github.com/aliyasiddiqha55/event-ticket-booking.git
+| Area | Framework |
+|---|---|
+| Backend | Jest, Supertest |
+| Frontend | Vitest, React Testing Library |
 
-# cd event-ticket-booking
+```bash
+# Backend tests
+cd backend
+npm test -- --runInBand
 
-# ```
+# Frontend tests
+cd frontend
+npm test
 
-# 
+# Production build
+npm run build
+```
 
-# \### Backend
 
-# 
+## My AI Usage
 
-# ```bash
+### Tools Used
 
-# cd backend
+ChatGPT.
 
-# npm install
+### How I Used AI
 
-# ```
+ChatGPT was used as a development assistant throughout the implementation of this project.
 
-# 
+It helped with:
 
-# Create `backend/.env`:
+- Breaking down assignment requirements into manageable development tasks.
+- Understanding and structuring the frontend and backend architecture.
+- Implementing and reviewing routes, controllers, services, and repositories.
+- Understanding JWT authentication and role-based access control.
+- Writing and improving unit and integration tests.
+- Debugging errors encountered during development.
+- Following the Test-Driven Development workflow.
+- Reviewing validation rules and booking-related business logic.
+- Improving frontend functionality and user interface implementation.
 
-# 
+### Reflection
 
-# ```env
+AI helped me work more efficiently, understand unfamiliar concepts, and resolve implementation and testing issues.
 
-# DATABASE\_URL="postgresql://YOUR\_USERNAME:YOUR\_PASSWORD@localhost:5432/event\_booking"
+It was particularly useful for debugging errors, designing test cases, and understanding how different application layers interact.
 
-# JWT\_SECRET="your\_secret\_key"
+However, I did not treat AI-generated suggestions as final solutions. I reviewed and adapted the suggestions, ran the application, investigated failing tests, and verified the functionality myself.
 
-# PORT=5000
+AI served as a development assistant, while the implementation decisions, validation, and final verification remained my responsibility.
 
-# ```
 
-# 
+## Author
 
-# Run migrations and start the server:
+**Aliya Siddiqha**
 
-# 
+[GitHub](https://github.com/aliyasiddiqha55)
 
-# ```bash
-
-# npx prisma migrate dev
-
-# npx prisma generate
-
-# npm run dev
-
-# ```
-
-# 
-
-# \### Frontend
-
-# 
-
-# Open another terminal:
-
-# 
-
-# ```bash
-
-# cd frontend
-
-# npm install
-
-# ```
-
-# 
-
-# Create `frontend/.env`:
-
-# 
-
-# ```env
-
-# VITE\_API\_URL=http://localhost:5000/api
-
-# ```
-
-# 
-
-# Start the application:
-
-# 
-
-# ```bash
-
-# npm run dev
-
-# ```
-
-# 
-
-# Frontend: `http://localhost:5173`
-
-# 
-
-# \## API Endpoints
-
-# 
-
-# | Method | Endpoint | Description |
-
-# |---|---|---|
-
-# | POST | `/api/auth/register` | Register |
-
-# | POST | `/api/auth/login` | Login |
-
-# | GET | `/api/events` | List events |
-
-# | GET | `/api/events/search` | Search events |
-
-# | POST | `/api/events` | Create event |
-
-# | PUT | `/api/events/:id` | Update event |
-
-# | DELETE | `/api/events/:id` | Delete event |
-
-# | POST | `/api/events/:id/book` | Book tickets |
-
-# | GET | `/api/bookings/me` | My bookings |
-
-# | POST | `/api/bookings/:id/cancel` | Cancel booking |
-
-# 
-
-# \## Testing
-
-# 
-
-# Developed using the Red-Green-Refactor TDD approach.
-
-# 
-
-# | Area | Framework |
-
-# |---|---|
-
-# | Backend | Jest, Supertest |
-
-# | Frontend | Vitest, React Testing Library |
-
-# 
-
-# ```bash
-
-# \# Backend
-
-# cd backend
-
-# npm test -- --runInBand
-
-# 
-
-# \# Frontend
-
-# cd frontend
-
-# npm test
-
-# 
-
-# \# Production build
-
-# npm run build
-
-# ```
-
-# 
-
-# \## AI Assistance
-
-# 
-
-# ChatGPT was used for understanding requirements, debugging, writing tests, and reviewing implementation. Suggestions were evaluated and tested during development.
-
-# 
-
-# \## Author
-
-# 
-
-# \*\*Aliya Siddiqha\*\*
-
-# 
-
-# \[GitHub](https://github.com/aliyasiddiqha55)
-
-# 
 
