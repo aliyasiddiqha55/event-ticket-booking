@@ -18,27 +18,27 @@ const createBooking = async (userId, eventId, tickets) => {
         statusCode: 400,
       });
     }
-    const findUserBookings = async (userId) => {
-  return prisma.booking.findMany({
-    where: {
-      userId,
-    },
-    include: {
-      event: {
-        select: {
-          name: true,
-          venue: true,
-          category: true,
-          dateTime: true,
-          ticketPrice: true,
-        },
-      },
-    },
-    orderBy: {
-      bookedAt: 'desc',
-    },
-  });
-};
+//     const findUserBookings = async (userId) => {
+//   return prisma.booking.findMany({
+//     where: {
+//       userId,
+//     },
+//     include: {
+//       event: {
+//         select: {
+//           name: true,
+//           venue: true,
+//           category: true,
+//           dateTime: true,
+//           ticketPrice: true,
+//         },
+//       },
+//     },
+//     orderBy: {
+//       bookedAt: 'desc',
+//     },
+//   });
+// };
 
     const updated = await tx.event.updateMany({
       where: {
