@@ -96,7 +96,7 @@ Start the application:
 npm run dev
 ```
 
-Frontend: `[http://localhost:5173](https://event-ticket-booking-pi-jade.vercel.app/)`
+Frontend: `(https://event-ticket-booking-pi-jade.vercel.app/)`
 
 ## API Endpoints
 
