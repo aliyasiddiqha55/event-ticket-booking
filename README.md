@@ -2,19 +2,59 @@
 
 # 
 
-# \## About the Project
+# A full-stack event ticket booking application built using React, Node.js, Express, and PostgreSQL. Users can explore events, book tickets, and manage their bookings, while administrators can manage events and available seats.
 
 # 
 
-# This is a full-stack web application built as a Test-Driven Development (TDD) kata.
+# \## Live Demo
 
 # 
 
-# Users can browse upcoming events, search and filter events, book tickets, and cancel bookings before an event starts. Administrators can create, update, and delete events and add more seats.
+# \- \*\*Application:\*\* To be added
+
+# \- \*\*GitHub:\*\* https://github.com/aliyasiddiqha55/event-ticket-booking
 
 # 
 
-# The backend handles the important business rules, including seat limits, preventing bookings for past events, and safe cancellations. These rules are covered by automated tests written before implementation.
+# \### Demo Accounts
+
+# 
+
+# | Role | Email | Password |
+
+# |---|---|---|
+
+# | Admin | admin@tixly.com | Tixly@123 |
+
+# | User | user@tixly.com | Tixly@123 |
+
+# 
+
+# \### Screenshots
+
+# 
+
+# \*\*Events Page\*\*
+
+# 
+
+# !\[Events Page](screenshots/home.png)
+
+# 
+
+# \*\*Login Page\*\*
+
+# 
+
+# !\[Login Page](screenshots/login.png)
+
+# 
+
+# \*\*Admin Dashboard\*\*
+
+# 
+
+# !\[Admin Dashboard](screenshots/admin-dashboard.png)
 
 # 
 
@@ -22,59 +62,23 @@
 
 # 
 
-# \### For Users
+# \- Secure registration and login using JWT authentication.
 
-# 
+# \- Separate USER and ADMIN roles.
 
-# \- Register and log in securely using JWT authentication.
+# \- Browse, search, and filter upcoming events.
 
-# \- Browse all upcoming events.
+# \- Book multiple tickets with automatic price calculation.
 
-# \- Search and filter events by name, venue, category, date range, and price range.
+# \- View personal booking history.
 
-# \- Book one or more tickets and view the total price.
+# \- Cancel bookings before an event starts.
 
-# \- View booking history with booking status (confirmed or cancelled).
-
-# \- Cancel a booking before the event starts.
-
-# 
-
-# \### For Administrators
-
-# 
-
-# \- Role-based access to protected operations.
-
-# \- Create, update, and delete events.
+# \- Admin dashboard for creating, updating, and deleting events.
 
 # \- Add seats to existing events.
 
-# \- Perform all regular user operations, including booking tickets.
-
-# 
-
-# \### Booking Rules Enforced by the Backend
-
-# 
-
-# | Rule | Behaviour |
-
-# |---|---|
-
-# | Unique event code | Two events cannot share the same event code, regardless of letter case. |
-
-# | Ticket count | Must be a whole number, at least 1, and no more than the available seats. |
-
-# | Seat availability | A rejected booking request never changes the available seat count. |
-
-# | No past events | Events that have already started cannot be booked. |
-
-# | Price snapshot | The booking stores the ticket price at booking time multiplied by the number of tickets. |
-
-# | Cancellation | Only the booking owner can cancel, only before the event starts, and a booking cannot be cancelled twice. |
-
-# | Seats restored | Cancelling a booking returns the tickets to the available seat count. |
+# \- Backend validation for ticket availability, booking limits, and cancellations.
 
 # 
 
@@ -88,111 +92,61 @@
 
 # | Frontend | React, Vite, React Router, Axios, Tailwind CSS, Lucide React |
 
-# | Backend | Node.js, Express.js, Prisma ORM, PostgreSQL, JWT, bcryptjs |
+# | Backend | Node.js, Express.js |
 
-# | Backend Testing | Jest, Supertest |
+# | Database | PostgreSQL |
 
-# | Frontend Testing | Vitest, React Testing Library |
+# | ORM | Prisma |
+
+# | Authentication | JWT, bcryptjs |
+
+# | Testing | Jest, Supertest, Vitest, React Testing Library |
+
+# | Version Control | Git, GitHub |
 
 # 
 
-# \## Project Structure
+# \## System Architecture
 
 # 
 
-# ```text
+# The application follows a layered backend architecture.
 
-# event-ticket-booking/
+# 
 
-# ├── backend/
+# ```mermaid
 
-# │   ├── prisma/             # Database schema and migrations
+# flowchart TD
 
-# │   ├── src/
+# &#x20;   A\[React Frontend] --> B\[Express REST API]
 
-# │   │   ├── config/         # Database and application configuration
+# &#x20;   B --> C\[Authentication Middleware]
 
-# │   │   ├── controllers/    # Handle HTTP requests and responses
+# &#x20;   C --> D\[Controllers]
 
-# │   │   ├── middleware/     # Authentication and role checks
+# &#x20;   D --> E\[Services]
 
-# │   │   ├── repositories/   # Database operations
+# &#x20;   E --> F\[Repositories]
 
-# │   │   ├── routes/         # API route definitions
-
-# │   │   ├── services/       # Business logic and validation
-
-# │   │   ├── app.js          # Express application
-
-# │   │   └── server.js       # Starts the server
-
-# │   ├── tests/
-
-# │   └── package.json
-
-# │
-
-# ├── frontend/
-
-# │   ├── public/
-
-# │   ├── src/
-
-# │   │   ├── components/     # Reusable UI components
-
-# │   │   ├── context/        # Authentication state
-
-# │   │   ├── pages/          # Application pages
-
-# │   │   ├── services/       # API calls
-
-# │   │   └── test/           # Frontend test setup
-
-# │   ├── package.json
-
-# │   └── vite.config.js
-
-# │
-
-# ├── prompts/                # AI conversation history, if included
-
-# ├── screenshots/            # Application screenshots
-
-# └── README.md
+# &#x20;   F --> G\[(PostgreSQL Database)]
 
 # ```
 
 # 
 
-# The backend follows a layered architecture:
+# The frontend communicates with the backend through REST APIs. The backend handles authentication, validation, and booking logic before interacting with PostgreSQL through Prisma.
 
 # 
 
-# \*\*Routes → Controllers → Services → Repositories\*\*
+# \## Installation and Setup
 
 # 
 
-# Each layer has a separate responsibility, making the application easier to maintain and test.
+# \*\*Prerequisites:\*\* Node.js, npm, and PostgreSQL.
 
 # 
 
-# \## Getting Started
-
-# 
-
-# \### Prerequisites
-
-# 
-
-# \- Node.js 18 or newer
-
-# \- npm
-
-# \- PostgreSQL
-
-# 
-
-# \### 1. Clone the Repository
+# \### 1. Clone the repository
 
 # 
 
@@ -206,11 +160,7 @@
 
 # 
 
-# \### 2. Backend Setup
-
-# 
-
-# Navigate to the backend directory:
+# \### 2. Backend setup
 
 # 
 
@@ -224,13 +174,13 @@
 
 # 
 
-# Create a `.env` file inside the `backend` directory:
+# Create a `.env` file inside the backend directory:
 
 # 
 
 # ```env
 
-# DATABASE\_URL="postgresql://YOUR\_POSTGRES\_USERNAME:YOUR\_POSTGRES\_PASSWORD@localhost:5432/event\_booking"
+# DATABASE\_URL="postgresql://YOUR\_USERNAME:YOUR\_PASSWORD@localhost:5432/event\_booking"
 
 # JWT\_SECRET="your\_secret\_key"
 
@@ -240,15 +190,11 @@
 
 # 
 
-# Replace the PostgreSQL username and password with your own database credentials.
+# Replace the database username and password with your local PostgreSQL credentials.
 
 # 
 
-# For a typical local PostgreSQL installation, the username may be `postgres`.
-
-# 
-
-# Run the Prisma migrations and generate the Prisma Client:
+# Run database migrations and generate Prisma Client:
 
 # 
 
@@ -274,19 +220,15 @@
 
 # 
 
-# The backend API runs at:
+# The backend runs at `http://localhost:5000`.
 
 # 
 
-# `http://localhost:5000`
+# \### 3. Frontend setup
 
 # 
 
-# \### 3. Frontend Setup
-
-# 
-
-# Open a second terminal and navigate to the frontend directory:
+# Open another terminal:
 
 # 
 
@@ -300,7 +242,7 @@
 
 # 
 
-# Create a `.env` file inside the `frontend` directory:
+# Create a `.env` file inside the frontend directory:
 
 # 
 
@@ -312,7 +254,7 @@
 
 # 
 
-# Start the frontend development server:
+# Start the frontend:
 
 # 
 
@@ -324,55 +266,7 @@
 
 # 
 
-# The frontend application runs at:
-
-# 
-
-# `http://localhost:5173`
-
-# 
-
-# \## Authentication and Roles
-
-# 
-
-# The application supports two roles:
-
-# 
-
-# | Role | Permissions |
-
-# |---|---|
-
-# | USER | Browse events, book tickets, view personal bookings, and cancel eligible bookings. |
-
-# | ADMIN | Perform all user operations, manage events, and add available seats. |
-
-# 
-
-# Public registration always creates a USER account. Admin access is assigned separately and cannot be obtained through public registration.
-
-# 
-
-# \### Demo Accounts
-
-# 
-
-# The following accounts will be provided for reviewing the application.
-
-# 
-
-# | Role | Email | Password |
-
-# |---|---|---|
-
-# | USER | To be added | To be added |
-
-# | ADMIN | To be added | To be added |
-
-# 
-
-# Demo credentials will be added after creating dedicated reviewer accounts.
+# Open `http://localhost:5173` in your browser.
 
 # 
 
@@ -380,39 +274,35 @@
 
 # 
 
-# All protected routes require a JWT in the Authorization header:
+# | Method | Endpoint | Description |
+
+# |---|---|---|
+
+# | POST | `/api/auth/register` | Register a user |
+
+# | POST | `/api/auth/login` | User login |
+
+# | GET | `/api/events` | Get upcoming events |
+
+# | GET | `/api/events/search` | Search and filter events |
+
+# | POST | `/api/events` | Create an event |
+
+# | PUT | `/api/events/:id` | Update an event |
+
+# | DELETE | `/api/events/:id` | Delete an event |
+
+# | POST | `/api/events/:id/add-seats` | Add seats to an event |
+
+# | POST | `/api/events/:id/book` | Book tickets |
+
+# | GET | `/api/bookings/me` | View personal bookings |
+
+# | POST | `/api/bookings/:id/cancel` | Cancel a booking |
 
 # 
 
-# `Authorization: Bearer <token>`
-
-# 
-
-# | Method | Endpoint | Description | Access |
-
-# |---|---|---|---|
-
-# | POST | `/api/auth/register` | Register a new user | Public |
-
-# | POST | `/api/auth/login` | Log in and receive a token | Public |
-
-# | GET | `/api/events` | List upcoming events | Authenticated |
-
-# | GET | `/api/events/search` | Search and filter events | Authenticated |
-
-# | POST | `/api/events` | Create an event | Admin |
-
-# | PUT | `/api/events/:id` | Update an event | Admin |
-
-# | DELETE | `/api/events/:id` | Delete an event | Admin |
-
-# | POST | `/api/events/:id/add-seats` | Add seats to an event | Admin |
-
-# | POST | `/api/events/:id/book` | Book tickets | Authenticated |
-
-# | GET | `/api/bookings/me` | View personal bookings | Authenticated |
-
-# | POST | `/api/bookings/:id/cancel` | Cancel a booking | Authenticated |
+# Protected endpoints require JWT authentication. Event management operations are restricted to administrators.
 
 # 
 
@@ -420,27 +310,23 @@
 
 # 
 
-# This project follows Test-Driven Development (TDD):
+# The project follows Test-Driven Development (TDD), using the Red-Green-Refactor approach.
 
 # 
 
-# 1\. \*\*Red:\*\* Write a failing test for the expected behaviour.
+# \- \*\*Backend:\*\* Jest and Supertest
 
-# 2\. \*\*Green:\*\* Implement the minimum code required to pass the test.
-
-# 3\. \*\*Refactor:\*\* Improve the implementation while keeping all tests passing.
+# \- \*\*Frontend:\*\* Vitest and React Testing Library
 
 # 
 
-# \### Backend Tests
-
-# 
-
-# From the backend directory:
+# Run backend tests:
 
 # 
 
 # ```bash
+
+# cd backend
 
 # npm test -- --runInBand
 
@@ -448,19 +334,13 @@
 
 # 
 
-# The tests run sequentially because they share a test database.
-
-# 
-
-# \### Frontend Tests
-
-# 
-
-# From the frontend directory:
+# Run frontend tests:
 
 # 
 
 # ```bash
+
+# cd frontend
 
 # npm test
 
@@ -468,15 +348,13 @@
 
 # 
 
-# \### Production Build
-
-# 
-
-# From the frontend directory:
+# Create a production build:
 
 # 
 
 # ```bash
+
+# cd frontend
 
 # npm run build
 
@@ -484,109 +362,15 @@
 
 # 
 
-# \## Test Report
+# \## AI Usage
 
 # 
 
-# The backend and frontend test suites were executed during development.
+# ChatGPT was used as a development assistant for understanding requirements, planning the application structure, debugging, writing tests, and reviewing implementation logic.
 
 # 
 
-# The final test results will be updated after the last verification run.
-
-# 
-
-# \## Screenshots
-
-# 
-
-# Click the links below to view the application screenshots.
-
-# 
-
-# \- \[Home / Events Page](screenshots/home.png)
-
-# \- \[Login Page](screenshots/login.png)
-
-# \- \[User Dashboard](screenshots/user-dashboard.png)
-
-# \- \[My Bookings](screenshots/my-bookings.png)
-
-# \- \[Admin Dashboard](screenshots/admin-dashboard.png)
-
-# \- \[Admin Event Management](screenshots/admin-events.png)
-
-# 
-
-# \## Live Demo
-
-# 
-
-# Deployment link: To be added after deployment.
-
-# 
-
-# \## My AI Usage
-
-# 
-
-# \### Tools Used
-
-# 
-
-# ChatGPT.
-
-# 
-
-# \### How I Used AI
-
-# 
-
-# ChatGPT was used as a development assistant throughout the implementation of this project.
-
-# 
-
-# It helped with:
-
-# 
-
-# \- Breaking down assignment requirements into manageable development tasks.
-
-# \- Understanding and structuring the frontend and backend architecture.
-
-# \- Implementing and reviewing routes, controllers, services, and repositories.
-
-# \- Understanding JWT authentication and role-based access control.
-
-# \- Writing and improving unit and integration tests.
-
-# \- Debugging errors encountered during development.
-
-# \- Following the Test-Driven Development workflow.
-
-# \- Reviewing validation rules and booking-related business logic.
-
-# \- Improving frontend functionality and user interface implementation.
-
-# 
-
-# \### Reflection
-
-# 
-
-# AI helped me work more efficiently, understand unfamiliar concepts, and resolve implementation and testing issues.
-
-# 
-
-# It was particularly useful for debugging errors, designing test cases, and understanding how different application layers interact.
-
-# 
-
-# However, I did not treat AI-generated suggestions as final solutions. I reviewed and adapted the suggestions, ran the application, investigated failing tests, and verified the functionality myself.
-
-# 
-
-# AI served as a development assistant, while the implementation decisions, validation, and final verification remained my responsibility.
+# AI suggestions were reviewed and tested during development. The application was run and its functionality was verified through automated tests.
 
 # 
 
@@ -594,5 +378,5 @@
 
 # 
 
-# Aliya Siddiqha
+# \*\*Aliya Siddiqha\*\*
 
