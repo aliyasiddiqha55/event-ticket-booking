@@ -7,12 +7,16 @@ import {
   MapPin,
   Ticket,
   LoaderCircle,
+  Plus,
+  Pencil,
+  Trash2,
 } from 'lucide-react';
 import api from '../services/api';
 import { useAuth } from '../context/AuthContext';
 
 function EventsPage() {
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
+  const isAdmin = user?.role === 'ADMIN';
 
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -23,6 +27,23 @@ function EventsPage() {
   const [bookingEvent, setBookingEvent] = useState(null);
   const [bookingMessage, setBookingMessage] = useState('');
   const [bookingError, setBookingError] = useState('');
+
+  // Admin states
+  const emptyEvent = {
+    eventCode: '',
+    name: '',
+    venue: '',
+    category: '',
+    dateTime: '',
+    ticketPrice: '',
+    seatsAvailable: '',
+  };
+
+  const [showEventForm, setShowEventForm] = useState(false);
+  const [editingEvent, setEditingEvent] = useState(null);
+  const [eventForm, setEventForm] = useState(emptyEvent);
+  const [adminMessage, setAdminMessage] = useState('');
+  const [adminError, setAdminError] = useState('');
 
   const [filters, setFilters] = useState({
     name: '',
@@ -75,7 +96,6 @@ function EventsPage() {
     };
 
     const timer = setTimeout(fetchEvents, 350);
-
     return () => clearTimeout(timer);
   }, [filters, isAuthenticated]);
 
@@ -156,6 +176,179 @@ function EventsPage() {
     }
   };
 
+  // Admin: create or update event
+  const handleEventSubmit = async (e) => {
+    e.preventDefault();
+
+    setAdminMessage('');
+    setAdminError('');
+
+    try {
+      const payload = {
+        ...eventForm,
+        ticketPrice: Number(eventForm.ticketPrice),
+        seatsAvailable: Number(eventForm.seatsAvailable),
+        dateTime: new Date(eventForm.dateTime).toISOString(),
+      };
+
+      if (
+        !Number.isFinite(payload.ticketPrice) ||
+        payload.ticketPrice < 0 ||
+        !Number.isInteger(payload.seatsAvailable) ||
+        payload.seatsAvailable < 0
+      ) {
+        setAdminError('Enter a valid ticket price and seat count.');
+        return;
+      }
+
+      if (editingEvent) {
+        const response = await api.put(
+          `/events/${editingEvent}`,
+          payload
+        );
+
+        const updatedEvent = response.data.event || response.data;
+
+        setEvents((previous) =>
+          previous.map((event) =>
+            event.id === editingEvent
+              ? { ...event, ...updatedEvent }
+              : event
+          )
+        );
+
+        setAdminMessage('Event updated successfully!');
+      } else {
+        const response = await api.post('/events', payload);
+        const newEvent = response.data.event || response.data;
+
+        setEvents((previous) => [...previous, newEvent]);
+        setAdminMessage('Event created successfully!');
+      }
+
+      setShowEventForm(false);
+      setEditingEvent(null);
+      setEventForm(emptyEvent);
+    } catch (err) {
+      setAdminError(
+        err.response?.data?.message || 'Unable to save event.'
+      );
+    }
+  };
+
+  // Admin: start editing
+  const startEditing = (event) => {
+    setEditingEvent(event.id);
+
+    setEventForm({
+      eventCode: event.eventCode || '',
+      name: event.name,
+      venue: event.venue,
+      category: event.category,
+      dateTime: new Date(event.dateTime).toISOString().slice(0, 16),
+      ticketPrice: String(event.ticketPrice),
+      seatsAvailable: String(event.seatsAvailable),
+    });
+
+    setShowEventForm(true);
+    setAdminMessage('');
+    setAdminError('');
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  // Admin: delete event
+  const deleteEvent = async (event) => {
+    if (!window.confirm(`Delete "${event.name}"?`)) return;
+
+    setAdminMessage('');
+    setAdminError('');
+
+    try {
+      await api.delete(`/events/${event.id}`);
+
+      setEvents((previous) =>
+        previous.filter((item) => item.id !== event.id)
+      );
+
+      setAdminMessage('Event deleted successfully!');
+    } catch (err) {
+      setAdminError(
+        err.response?.data?.message || 'Unable to delete event.'
+      );
+    }
+  };
+
+  // Admin: add seats
+  const addSeats = async (event) => {
+    const input = window.prompt('How many seats do you want to add?');
+
+    if (input === null || input.trim() === '') return;
+
+    const seats = Number(input);
+
+    if (!Number.isInteger(seats) || seats < 1) {
+      setAdminError('Please enter a valid positive number of seats.');
+      return;
+    }
+
+    setAdminMessage('');
+    setAdminError('');
+
+    try {
+      await api.post(`/events/${event.id}/add-seats`, { seats });
+
+      setEvents((previous) =>
+        previous.map((item) =>
+          item.id === event.id
+            ? {
+                ...item,
+                seatsAvailable: item.seatsAvailable + seats,
+              }
+            : item
+        )
+      );
+
+      setAdminMessage(`${seats} seats added successfully!`);
+    } catch (err) {
+      setAdminError(
+        err.response?.data?.message || 'Unable to add seats.'
+      );
+    }
+  };
+
+  // Admin controls for each event
+  const adminActions = (event) => {
+    if (!isAdmin) return null;
+
+    return (
+      <div className="flex flex-wrap gap-2 mt-5 pt-4 border-t border-white/10">
+        <button
+          onClick={() => startEditing(event)}
+          className="flex items-center gap-1 text-amber-400 border border-amber-400/30 px-3 py-2 rounded-lg text-sm hover:bg-amber-400/10"
+        >
+          <Pencil size={14} />
+          Edit
+        </button>
+
+        <button
+          onClick={() => addSeats(event)}
+          className="text-green-400 border border-green-400/30 px-3 py-2 rounded-lg text-sm hover:bg-green-400/10"
+        >
+          Add seats
+        </button>
+
+        <button
+          onClick={() => deleteEvent(event)}
+          className="flex items-center gap-1 text-red-400 border border-red-400/30 px-3 py-2 rounded-lg text-sm hover:bg-red-400/10"
+        >
+          <Trash2 size={14} />
+          Delete
+        </button>
+      </div>
+    );
+  };
+
   const categories = [
     ...new Set(events.map((event) => event.category)),
   ];
@@ -211,6 +404,118 @@ function EventsPage() {
   return (
     <main className="min-h-screen bg-[#0d0f18] text-white">
       <div className="max-w-7xl mx-auto px-5 py-10">
+
+        {/* Admin event management */}
+        {isAdmin && (
+          <section className="mb-8">
+            <button
+              onClick={() => {
+                setEditingEvent(null);
+                setEventForm(emptyEvent);
+                setAdminError('');
+                setShowEventForm(!showEventForm);
+              }}
+              className="flex items-center gap-2 bg-amber-400 text-black font-semibold px-5 py-3 rounded-xl hover:bg-amber-300"
+            >
+              <Plus size={18} />
+              Add New Event
+            </button>
+
+            {showEventForm && (
+              <form
+                onSubmit={handleEventSubmit}
+                className="mt-5 bg-[#171a27] border border-amber-400/20 rounded-2xl p-6 grid grid-cols-1 md:grid-cols-2 gap-4"
+              >
+                <h2 className="md:col-span-2 text-xl font-bold">
+                  {editingEvent ? 'Edit Event' : 'Create Event'}
+                </h2>
+
+                {[
+                  ['eventCode', 'Event Code'],
+                  ['name', 'Event Name'],
+                  ['venue', 'Venue'],
+                  ['category', 'Category'],
+                  ['dateTime', 'Date and Time'],
+                  ['ticketPrice', 'Ticket Price'],
+                  ['seatsAvailable', 'Available Seats'],
+                ].map(([key, label]) => (
+                  <label
+                    key={key}
+                    className="text-sm text-gray-400"
+                  >
+                    {label}
+
+                    <input
+                      required
+                      type={
+                        key === 'dateTime'
+                          ? 'datetime-local'
+                          : key === 'ticketPrice' ||
+                              key === 'seatsAvailable'
+                            ? 'number'
+                            : 'text'
+                      }
+                      min={
+                        key === 'ticketPrice' ||
+                        key === 'seatsAvailable'
+                          ? '0'
+                          : undefined
+                      }
+                      step={key === 'ticketPrice' ? 'any' : '1'}
+                      value={eventForm[key]}
+                      onChange={(e) =>
+                        setEventForm((previous) => ({
+                          ...previous,
+                          [key]: e.target.value,
+                        }))
+                      }
+                      className="block w-full mt-2 bg-[#0d0f18] border border-white/10 rounded-xl px-4 py-3 text-white outline-none focus:border-amber-400"
+                    />
+                  </label>
+                ))}
+
+                <div className="md:col-span-2 flex gap-3">
+                  <button
+                    type="submit"
+                    className="bg-amber-400 text-black px-6 py-3 rounded-xl font-semibold hover:bg-amber-300"
+                  >
+                    {editingEvent ? 'Update Event' : 'Create Event'}
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setShowEventForm(false);
+                      setEditingEvent(null);
+                      setEventForm(emptyEvent);
+                    }}
+                    className="border border-white/20 px-5 py-3 rounded-xl"
+                  >
+                    Cancel
+                  </button>
+                </div>
+              </form>
+            )}
+          </section>
+        )}
+
+        {adminMessage && (
+          <div
+            role="status"
+            className="mb-5 p-4 rounded-xl bg-green-500/10 border border-green-500/20 text-green-400"
+          >
+            {adminMessage}
+          </div>
+        )}
+
+        {adminError && (
+          <div
+            role="alert"
+            className="mb-5 p-4 rounded-xl bg-red-500/10 border border-red-500/20 text-red-400"
+          >
+            {adminError}
+          </div>
+        )}
 
         {/* Header */}
         <section className="mb-10">
@@ -476,6 +781,8 @@ function EventsPage() {
                   </button>
                 </div>
               </div>
+
+              {adminActions(featuredEvent)}
             </div>
           </section>
         )}
@@ -580,6 +887,8 @@ function EventsPage() {
                       </button>
                     </div>
                   </div>
+
+                  {adminActions(event)}
                 </article>
               ))}
             </div>
@@ -591,4 +900,5 @@ function EventsPage() {
 }
 
 export default EventsPage;
+
 
