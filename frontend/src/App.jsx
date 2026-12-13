@@ -5,7 +5,7 @@ import Navbar from './components/Navbar';
 import EventsPage from './pages/EventsPage';
 import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
-import MyBookingsPage from './pages/MyBookingsPage';
+import MyBookingsPage from './pages/myBookingsPage';
 
 function App() {
   return (
