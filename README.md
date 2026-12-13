@@ -39,8 +39,7 @@ A full-stack event booking application built with React, Node.js, Express, and P
 
 | Role | Email | Password |
 |---|---|---|
-| Admin | admin@tixly.com | Tixly@123 |
-| User | user@tixly.com | Tixly@123 |
+| User| aliyas@gmail.com | aliya6 |
 
 ## Getting Started
 
