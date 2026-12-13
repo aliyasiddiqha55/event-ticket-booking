@@ -170,5 +170,10 @@ describe('Booking Cancellation', () => {
       .set('Authorization', `Bearer ${token}`);
 
     expect(response.statusCode).toBe(400);
+    const updatedEvent = await prisma.event.findUnique({
+  where: { id: event.id },
+});
+
+expect(updatedEvent.seatsAvailable).toBe(8);
   });
 });

@@ -78,6 +78,22 @@ describe('Create Event', () => {
 
     expect(response.statusCode).toBe(400);
   });
+  it('should reject event codes that differ only by letter case', async () => {
+  const token = createToken('ADMIN');
+  const code = `CASE-${Date.now()}`;
+
+  await request(app)
+    .post('/api/events')
+    .set('Authorization', `Bearer ${token}`)
+    .send({ ...validEvent, eventCode: code.toUpperCase() });
+
+  const response = await request(app)
+    .post('/api/events')
+    .set('Authorization', `Bearer ${token}`)
+    .send({ ...validEvent, eventCode: code.toLowerCase() });
+
+  expect(response.statusCode).toBe(409);
+});
 });
 describe('Get Upcoming Events', () => {
   it('should reject requests without authentication', async () => {
@@ -271,6 +287,15 @@ describe('Update Event', () => {
 
     expect(response.statusCode).toBe(400);
   });
+  it('should reject updating to an event code that differs only by case', async () => {
+  const response = await request(app)
+    .put(`/api/events/${eventId}`)
+    .set('Authorization', `Bearer ${adminToken}`)
+    .send({ eventCode: anotherEventCode.toLowerCase() });
+
+  expect(response.statusCode).toBe(409);
+});
+
 });
 //delete the event
 
@@ -405,5 +430,12 @@ describe('Add seats to event', () => {
 
     expect(response.statusCode).toBe(404);
   });
+  afterAll(async () => {
+  if (eventId) {
+    await prisma.event.deleteMany({
+      where: { id: eventId },
+    });
+  }
+});
 });
 

@@ -81,14 +81,24 @@ describe('Booking Tickets', () => {
     expect(response.statusCode).toBe(401);
   });
 
-  test('should return 400 when ticket count is invalid', async () => {
-    const response = await request(app)
-      .post(`/api/events/${event.id}/book`)
-      .set('Authorization', `Bearer ${token}`)
-      .send({ tickets: 0 });
+ test.each([
+  0,
+  -1,
+  1.5
+])('should reject invalid ticket count: %s without changing seats', async (tickets) => {
+  const response = await request(app)
+    .post(`/api/events/${event.id}/book`)
+    .set('Authorization', `Bearer ${token}`)
+    .send({ tickets });
 
-    expect(response.statusCode).toBe(400);
+  expect(response.statusCode).toBe(400);
+
+  const updatedEvent = await prisma.event.findUnique({
+    where: { id: event.id },
   });
+
+  expect(updatedEvent.seatsAvailable).toBe(10);
+});
 
   test('should return 404 when event does not exist', async () => {
     const response = await request(app)
@@ -158,4 +168,32 @@ describe('Booking Tickets', () => {
     expect(response.body.booking.userId).toBe(user.id);
     expect(response.body.booking.eventId).toBe(event.id);
   });
+  test('should store booking date and time and preserve the ticket price at booking time', async () => {
+  const bookingTime = new Date();
+
+  const response = await request(app)
+    .post(`/api/events/${event.id}/book`)
+    .set('Authorization', `Bearer ${token}`)
+    .send({ tickets: 2 });
+
+  expect(response.statusCode).toBe(201);
+
+  const booking = await prisma.booking.findUnique({
+    where: { id: response.body.booking.id },
+  });
+
+  expect(booking.bookedAt).toBeInstanceOf(Date);
+  expect(booking.bookedAt.getTime()).toBeGreaterThanOrEqual(
+    bookingTime.getTime()
+  );
+  expect(booking.totalPrice).toBe(1000);
+
+  // Change event price after booking.
+  await prisma.event.update({
+    where: { id: event.id },
+    data: { ticketPrice: 800 },
+  });
+
+  expect(booking.totalPrice).toBe(1000);
+});
 });

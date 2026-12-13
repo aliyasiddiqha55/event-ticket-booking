@@ -6,7 +6,21 @@ const createEvent = async (eventData) => {
     data: eventData
   });
 };
-//events
+
+// Find event code without considering uppercase/lowercase
+const findEventByCodeInsensitive = async (eventCode, excludeId = null) => {
+  return prisma.event.findFirst({
+    where: {
+      eventCode: {
+        equals: eventCode,
+        mode: 'insensitive'
+      },
+      ...(excludeId ? { id: { not: excludeId } } : {})
+    }
+  });
+};
+
+// Events
 const findUpcomingEvents = async () => {
   return prisma.event.findMany({
     where: {
@@ -19,7 +33,6 @@ const findUpcomingEvents = async () => {
     }
   });
 };
-
 
 const searchEvents = async (filters) => {
   const where = {};
@@ -76,14 +89,15 @@ const searchEvents = async (filters) => {
     }
   });
 };
+
 const updateEvent = async (id, eventData) => {
   return prisma.event.update({
     where: { id },
     data: eventData
   });
 };
-//delete the evnet
 
+// Delete event
 const deleteEvent = async (id) => {
   return prisma.event.delete({
     where: { id }
@@ -95,15 +109,15 @@ const addSeats = async (id, seats) => {
     where: { id },
     data: {
       seatsAvailable: {
-        increment: seats,
-      },
-    },
+        increment: seats
+      }
+    }
   });
 };
 
-
 module.exports = {
   createEvent,
+  findEventByCodeInsensitive,
   findUpcomingEvents,
   searchEvents,
   updateEvent,

@@ -26,6 +26,13 @@ const createEvent = async (eventData) => {
     throw error;
   }
 
+  if (typeof eventCode !== 'string' || !eventCode.trim()) {
+    const error = new Error('Invalid event code');
+    error.statusCode = 400;
+    throw error;
+  }
+
+  const normalizedEventCode = eventCode.trim();
   const parsedDate = new Date(dateTime);
 
   if (
@@ -41,9 +48,19 @@ const createEvent = async (eventData) => {
     throw error;
   }
 
+  const existingEvent = await eventRepository.findEventByCodeInsensitive(
+    normalizedEventCode
+  );
+
+  if (existingEvent) {
+    const error = new Error('Event code already exists');
+    error.statusCode = 409;
+    throw error;
+  }
+
   try {
     return await eventRepository.createEvent({
-      eventCode,
+      eventCode: normalizedEventCode,
       name,
       venue,
       category,
@@ -61,13 +78,12 @@ const createEvent = async (eventData) => {
     throw error;
   }
 };
+
 const getUpcomingEvents = async () => {
   return eventRepository.findUpcomingEvents();
 };
 
-//pricing
-
-
+// Search events
 const searchEvents = async (filters) => {
   const { dateFrom, dateTo, minPrice, maxPrice } = filters;
 
@@ -116,6 +132,8 @@ const searchEvents = async (filters) => {
     maxPrice: parsedMax
   });
 };
+
+// Update event
 const updateEvent = async (id, eventData) => {
   const allowedFields = [
     'eventCode',
@@ -148,6 +166,21 @@ const updateEvent = async (id, eventData) => {
     ) {
       const error = new Error(`Invalid ${field}`);
       error.statusCode = 400;
+      throw error;
+    }
+  }
+
+  if ('eventCode' in data) {
+    data.eventCode = data.eventCode.trim();
+
+    const existingEvent = await eventRepository.findEventByCodeInsensitive(
+      data.eventCode,
+      id
+    );
+
+    if (existingEvent) {
+      const error = new Error('Event code already exists');
+      error.statusCode = 409;
       throw error;
     }
   }
@@ -217,10 +250,11 @@ const deleteEvent = async (id) => {
     throw error;
   }
 };
+
 const addSeats = async (id, seats) => {
   if (!Number.isInteger(seats) || seats < 1) {
     throw Object.assign(new Error('Seats must be a positive integer'), {
-      statusCode: 400,
+      statusCode: 400
     });
   }
 
@@ -229,13 +263,14 @@ const addSeats = async (id, seats) => {
   } catch (error) {
     if (error.code === 'P2025') {
       throw Object.assign(new Error('Event not found'), {
-        statusCode: 404,
+        statusCode: 404
       });
     }
 
     throw error;
   }
 };
+
 module.exports = {
   createEvent,
   getUpcomingEvents,
