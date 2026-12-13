@@ -28,7 +28,7 @@ function Navbar() {
 
           {isAuthenticated ? (
             <>
-              <NavLink to="/my-bookings" className={linkClass}>
+              <NavLink to="/bookings" className={linkClass}>
                 My Bookings
               </NavLink>
 

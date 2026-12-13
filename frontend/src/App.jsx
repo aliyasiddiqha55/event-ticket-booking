@@ -14,12 +14,12 @@ function App() {
         <Navbar />
 
         <Routes>
-          <Route path="/" element={<EventsPage />} />
-          <Route path="/login" element={<LoginPage />} />
-          <Route path="/register" element={<RegisterPage />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-          <Route path="/bookings" element={<MyBookingsPage />} />
-        </Routes>
+  <Route path="/" element={<EventsPage />} />
+  <Route path="/login" element={<LoginPage />} />
+  <Route path="/register" element={<RegisterPage />} />
+  <Route path="/bookings" element={<MyBookingsPage />} />
+  <Route path="*" element={<Navigate to="/" replace />} />
+</Routes>
       </BrowserRouter>
     </AuthProvider>
   );
