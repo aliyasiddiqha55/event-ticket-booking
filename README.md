@@ -1,22 +1,52 @@
-# &#x20;# Event Ticket Booking System
+# &#x20;
+
+# \# Event Ticket Booking System
 
 # 
 
-# A full-stack event ticket booking application built using React, Node.js, Express, and PostgreSQL. Users can explore events, book tickets, and manage their bookings, while administrators can manage events and available seats.
+# A full-stack event booking application built with React, Node.js, Express, and PostgreSQL. Users can explore events, book tickets, and manage bookings, while admins manage events and seat availability.
 
 # 
 
-# \## Live Demo
+# \*\*Tech Stack:\*\* React · Vite · Node.js · Express · PostgreSQL · Prisma · JWT
 
 # 
 
-# \- \*\*Application:\*\* To be added
-
-# \- \*\*GitHub:\*\* https://github.com/aliyasiddiqha55/event-ticket-booking
+# \## Preview
 
 # 
 
-# \### Demo Accounts
+# !\[Events Page](screenshots/home.png)
+
+# 
+
+# !\[Admin Dashboard](screenshots/admin-dashboard.png)
+
+# 
+
+# \## Features
+
+# 
+
+# \- User registration and JWT authentication
+
+# \- Role-based access (User and Admin)
+
+# \- Browse, search, and filter events
+
+# \- Book tickets with automatic price calculation
+
+# \- View booking history and cancel bookings
+
+# \- Admin dashboard for event management
+
+# \- Add seats, update events, and delete events
+
+# \- Backend validation for booking and seat availability
+
+# 
+
+# \## Demo Accounts
 
 # 
 
@@ -30,123 +60,15 @@
 
 # 
 
-# \### Screenshots
+# \## Getting Started
 
 # 
 
-# \*\*Events Page\*\*
+# \*\*Requirements:\*\* Node.js, npm, PostgreSQL
 
 # 
 
-# !\[Events Page](screenshots/home.png)
-
-# 
-
-# \*\*Login Page\*\*
-
-# 
-
-# !\[Login Page](screenshots/login.png)
-
-# 
-
-# \*\*Admin Dashboard\*\*
-
-# 
-
-# !\[Admin Dashboard](screenshots/admin-dashboard.png)
-
-# 
-
-# \## Features
-
-# 
-
-# \- Secure registration and login using JWT authentication.
-
-# \- Separate USER and ADMIN roles.
-
-# \- Browse, search, and filter upcoming events.
-
-# \- Book multiple tickets with automatic price calculation.
-
-# \- View personal booking history.
-
-# \- Cancel bookings before an event starts.
-
-# \- Admin dashboard for creating, updating, and deleting events.
-
-# \- Add seats to existing events.
-
-# \- Backend validation for ticket availability, booking limits, and cancellations.
-
-# 
-
-# \## Technology Stack
-
-# 
-
-# | Layer | Technologies |
-
-# |---|---|
-
-# | Frontend | React, Vite, React Router, Axios, Tailwind CSS, Lucide React |
-
-# | Backend | Node.js, Express.js |
-
-# | Database | PostgreSQL |
-
-# | ORM | Prisma |
-
-# | Authentication | JWT, bcryptjs |
-
-# | Testing | Jest, Supertest, Vitest, React Testing Library |
-
-# | Version Control | Git, GitHub |
-
-# 
-
-# \## System Architecture
-
-# 
-
-# The application follows a layered backend architecture.
-
-# 
-
-# ```mermaid
-
-# flowchart TD
-
-# &#x20;   A\[React Frontend] --> B\[Express REST API]
-
-# &#x20;   B --> C\[Authentication Middleware]
-
-# &#x20;   C --> D\[Controllers]
-
-# &#x20;   D --> E\[Services]
-
-# &#x20;   E --> F\[Repositories]
-
-# &#x20;   F --> G\[(PostgreSQL Database)]
-
-# ```
-
-# 
-
-# The frontend communicates with the backend through REST APIs. The backend handles authentication, validation, and booking logic before interacting with PostgreSQL through Prisma.
-
-# 
-
-# \## Installation and Setup
-
-# 
-
-# \*\*Prerequisites:\*\* Node.js, npm, and PostgreSQL.
-
-# 
-
-# \### 1. Clone the repository
+# Clone the repository:
 
 # 
 
@@ -160,7 +82,7 @@
 
 # 
 
-# \### 2. Backend setup
+# \### Backend
 
 # 
 
@@ -174,7 +96,7 @@
 
 # 
 
-# Create a `.env` file inside the backend directory:
+# Create `backend/.env`:
 
 # 
 
@@ -190,11 +112,7 @@
 
 # 
 
-# Replace the database username and password with your local PostgreSQL credentials.
-
-# 
-
-# Run database migrations and generate Prisma Client:
+# Run migrations and start the server:
 
 # 
 
@@ -204,27 +122,13 @@
 
 # npx prisma generate
 
-# ```
-
-# 
-
-# Start the backend server:
-
-# 
-
-# ```bash
-
 # npm run dev
 
 # ```
 
 # 
 
-# The backend runs at `http://localhost:5000`.
-
-# 
-
-# \### 3. Frontend setup
+# \### Frontend
 
 # 
 
@@ -242,7 +146,7 @@
 
 # 
 
-# Create a `.env` file inside the frontend directory:
+# Create `frontend/.env`:
 
 # 
 
@@ -254,7 +158,7 @@
 
 # 
 
-# Start the frontend:
+# Start the application:
 
 # 
 
@@ -266,11 +170,11 @@
 
 # 
 
-# Open `http://localhost:5173` in your browser.
+# Frontend: `http://localhost:5173`
 
 # 
 
-# \## API Overview
+# \## API Endpoints
 
 # 
 
@@ -278,31 +182,25 @@
 
 # |---|---|---|
 
-# | POST | `/api/auth/register` | Register a user |
+# | POST | `/api/auth/register` | Register |
 
-# | POST | `/api/auth/login` | User login |
+# | POST | `/api/auth/login` | Login |
 
-# | GET | `/api/events` | Get upcoming events |
+# | GET | `/api/events` | List events |
 
-# | GET | `/api/events/search` | Search and filter events |
+# | GET | `/api/events/search` | Search events |
 
-# | POST | `/api/events` | Create an event |
+# | POST | `/api/events` | Create event |
 
-# | PUT | `/api/events/:id` | Update an event |
+# | PUT | `/api/events/:id` | Update event |
 
-# | DELETE | `/api/events/:id` | Delete an event |
-
-# | POST | `/api/events/:id/add-seats` | Add seats to an event |
+# | DELETE | `/api/events/:id` | Delete event |
 
 # | POST | `/api/events/:id/book` | Book tickets |
 
-# | GET | `/api/bookings/me` | View personal bookings |
+# | GET | `/api/bookings/me` | My bookings |
 
-# | POST | `/api/bookings/:id/cancel` | Cancel a booking |
-
-# 
-
-# Protected endpoints require JWT authentication. Event management operations are restricted to administrators.
+# | POST | `/api/bookings/:id/cancel` | Cancel booking |
 
 # 
 
@@ -310,51 +208,39 @@
 
 # 
 
-# The project follows Test-Driven Development (TDD), using the Red-Green-Refactor approach.
+# Developed using the Red-Green-Refactor TDD approach.
 
 # 
 
-# \- \*\*Backend:\*\* Jest and Supertest
+# | Area | Framework |
 
-# \- \*\*Frontend:\*\* Vitest and React Testing Library
+# |---|---|
 
-# 
+# | Backend | Jest, Supertest |
 
-# Run backend tests:
+# | Frontend | Vitest, React Testing Library |
 
 # 
 
 # ```bash
+
+# \# Backend
 
 # cd backend
 
 # npm test -- --runInBand
 
-# ```
-
 # 
 
-# Run frontend tests:
-
-# 
-
-# ```bash
+# \# Frontend
 
 # cd frontend
 
 # npm test
 
-# ```
-
 # 
 
-# Create a production build:
-
-# 
-
-# ```bash
-
-# cd frontend
+# \# Production build
 
 # npm run build
 
@@ -362,15 +248,11 @@
 
 # 
 
-# \## AI Usage
+# \## AI Assistance
 
 # 
 
-# ChatGPT was used as a development assistant for understanding requirements, planning the application structure, debugging, writing tests, and reviewing implementation logic.
-
-# 
-
-# AI suggestions were reviewed and tested during development. The application was run and its functionality was verified through automated tests.
+# ChatGPT was used for understanding requirements, debugging, writing tests, and reviewing implementation. Suggestions were evaluated and tested during development.
 
 # 
 
@@ -379,4 +261,10 @@
 # 
 
 # \*\*Aliya Siddiqha\*\*
+
+# 
+
+# \[GitHub](https://github.com/aliyasiddiqha55)
+
+# 
 
